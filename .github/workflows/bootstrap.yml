@@ -1,0 +1,23 @@
+name: bootstrap-extract
+on:
+  workflow_dispatch: {}
+  push:
+    paths: [musel.zip]
+permissions:
+  contents: write
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract site files to repo root
+        run: |
+          unzip -o musel.zip
+          cp -a musel/. .
+          rm -rf musel musel.zip
+          rm -f .github/workflows/sync.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "feat: MUSEL site initial import" || echo "nothing to commit"
+          git push
